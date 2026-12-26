@@ -1,0 +1,105 @@
+/* Design tokens for the kitchen app. Hand-written, flat format, no build step.
+   Consumed by base.css and components.css. Dark mode follows data-theme;
+   'auto' means the system preference (set on <html data-theme=...>). */
+
+:root {
+  color-scheme: light dark;
+
+  --font: 'Vazirmatn', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* palette (unchanged brand) */
+  --bg: #fbf8f4;
+  --panel: #ffffff;
+  --panel-2: #f4eee6;
+  --ink: #221f1b;
+  --muted: #7b7268;
+  --line: #e7dfd4;
+  --accent: #b0522c;
+  --accent-soft: #f7ebe3;
+  --accent-ink: #8a3b1f;
+  --ok: #2f7d4f;
+  --ok-soft: #e8f4ec;
+  --warn: #a5761a;
+  --warn-soft: #faf1dc;
+  --danger: #ad3f2e;
+  --danger-soft: #fbe9e6;
+
+  /* shape + depth */
+  --radius-s: 10px;
+  --radius: 16px;
+  --radius-l: 22px;
+  --shadow-1: 0 1px 2px rgba(40, 30, 20, .06);
+  --shadow-2: 0 2px 6px rgba(40, 30, 20, .05), 0 14px 34px rgba(40, 30, 20, .07);
+  --overlay: rgba(34, 24, 16, .45);
+
+  /* layout metrics */
+  --topbar-h: 56px;
+  --nav-h: 62px;
+  --tap: 44px;
+  --page-w: 920px;
+  --pad: 14px;
+  --gap: 14px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+
+  /* type scale */
+  --fs-xs: 11.5px;
+  --fs-s: 13px;
+  --fs-m: 14.5px;
+  --fs-l: 17px;
+  --fs-xl: 21px;
+  --fs-hero: 28px;
+
+  --z-sheet: 60;
+  --z-topbar: 40;
+  --z-nav: 50;
+  --z-fab: 55;
+  --z-toast: 70;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #17151a;
+  --panel: #201d23;
+  --panel-2: #2a262e;
+  --ink: #efe9e2;
+  --muted: #a49a8e;
+  --line: #342e37;
+  --accent: #e08a5f;
+  --accent-soft: #33241d;
+  --accent-ink: #e08a5f;
+  --ok: #6fbf8e;
+  --ok-soft: #1e2c25;
+  --warn: #d9b061;
+  --warn-soft: #2e2718;
+  --danger: #e58b78;
+  --danger-soft: #33201d;
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, .3);
+  --shadow-2: 0 2px 6px rgba(0, 0, 0, .3), 0 14px 34px rgba(0, 0, 0, .28);
+  --overlay: rgba(0, 0, 0, .55);
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-theme='auto'] {
+    color-scheme: dark;
+    --bg: #17151a;
+    --panel: #201d23;
+    --panel-2: #2a262e;
+    --ink: #efe9e2;
+    --muted: #a49a8e;
+    --line: #342e37;
+    --accent: #e08a5f;
+    --accent-soft: #33241d;
+    --accent-ink: #e08a5f;
+    --ok: #6fbf8e;
+    --ok-soft: #1e2c25;
+    --warn: #d9b061;
+    --warn-soft: #2e2718;
+    --danger: #e58b78;
+    --danger-soft: #33201d;
+    --shadow-1: 0 1px 2px rgba(0, 0, 0, .3);
+    --shadow-2: 0 2px 6px rgba(0, 0, 0, .3), 0 14px 34px rgba(0, 0, 0, .28);
+    --overlay: rgba(0, 0, 0, .55);
+  }
+}

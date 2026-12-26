@@ -1,0 +1,26 @@
+# Secrets and machine-specific settings
+auth.env
+config.json
+.env
+.env.*
+
+# Live data and local backups
+data/*.db
+data/*.db-*
+data/*.db.tmp
+backups/
+vault/
+# One-off scripts that hold household records
+private/
+
+# The full cookbook's photos come from other sites and are not ours to publish
+public/recipe-images/
+
+# Downloaded runtimes and generated files
+runtime/
+*.log
+node_modules/
+.DS_Store
+
+# Local Cloudflare CLI session cache
+.wrangler/

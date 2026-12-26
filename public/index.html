@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>آشپزخانه</title>
+  <meta name="theme-color" content="#b0522c">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="apple-touch-icon" href="/icon.svg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍲</text></svg>">
+  <link rel="stylesheet" href="/styles/tokens.css?v=35">
+  <link rel="stylesheet" href="/styles/base.css?v=35">
+  <link rel="stylesheet" href="/styles/components.css?v=35">
+</head>
+<body>
+  <header class="topbar">
+    <span class="brand-mark">🍲</span>
+    <div class="brand-copy">
+      <h1>آشپزخانه</h1>
+      <small>نسخه ۲۸</small>
+    </div>
+    <span class="topbar-spacer"></span>
+    <span class="date" id="todayDate"></span>
+    <span class="dot" id="connDot" title="وضعیت اتصال"></span>
+    <button class="btn ghost" id="askBtn" type="button">💬 بپرس</button>
+    <button class="icon-round" id="themeBtn" type="button" title="روشن / تاریک">◐</button>
+  </header>
+
+  <main>
+    <section class="tab active" data-tab="dash">
+      <div class="page-inner">
+        <div class="cols w2">
+          <div>
+            <div class="card">
+              <h3>امشب</h3>
+              <p class="hero-plan" id="planTitle">…</p>
+              <p class="hero-sub" id="planSub"></p>
+            </div>
+            <div class="card">
+              <h3>زودمصرف‌ها <span class="badge" id="expiringCount"></span></h3>
+              <ul class="item-list" id="expiringList"></ul>
+            </div>
+            <div class="card">
+              <h3>خرید باقی‌مانده</h3>
+              <div id="shopPeek"></div>
+            </div>
+          </div>
+          <div>
+            <div class="card">
+              <h3>خرج این ماه</h3>
+              <div class="money-big" id="moneyTotal">—</div>
+              <div class="kpi-sub" id="moneySub"></div>
+              <div class="bars" id="expBars"></div>
+              <div class="money-row" id="moneyCats" style="margin-top:10px"></div>
+              <div class="alert" id="moneyMismatch" style="display:none;margin-top:10px"></div>
+            </div>
+            <div class="card">
+              <h3>برنامهٔ هفته</h3>
+              <div id="weekList"></div>
+            </div>
+            <div class="card">
+              <h3>فریزر</h3>
+              <div id="freezerList" class="empty"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="tab" data-tab="shopping">
+      <div class="page-inner">
+        <div class="page-head"><h2>خرید</h2></div>
+        <div class="card">
+          <form class="add-form" id="quickForm">
+            <input type="text" id="quickInput" placeholder="نام قلم" autocomplete="off">
+            <button class="btn" type="submit">اضافه</button>
+          </form>
+        </div>
+        <div id="shopDepleted"></div>
+        <div id="shopGroups"></div>
+        <details class="card" style="margin-top:12px">
+          <summary>ورود JSON به لیست خرید</summary>
+          <p class="muted">قالب ساده: {"items":[{"name":"نان"},{"name":"شیر","category":"لبنیات و تخم‌مرغ"}]}</p>
+          <textarea id="shopJsonInput" rows="5" dir="ltr" placeholder='{"items":[{"name":"نان"}]}'></textarea>
+          <button class="btn" id="shopJsonImport" type="button">افزودن اقلام</button>
+        </details>
+        <div class="card">
+          <details id="depletedDetails">
+            <summary><h3>همهٔ تمام‌شده‌ها <span class="badge" id="depletedCount"></span></h3></summary>
+            <div id="depletedList"></div>
+            <details id="depletedArchive" style="margin-top:10px">
+              <summary class="hero-sub">خریدشده‌های قبلی</summary>
+              <div id="depletedBought" style="margin-top:6px"></div>
+            </details>
+          </details>
+        </div>
+        <div class="card">
+          <details id="purchasedDetails">
+            <summary><h3>خریده‌شده‌ها</h3></summary>
+            <div id="purchasedBox" style="margin-top:10px"></div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="tab" data-tab="inventory">
+      <div class="page-inner">
+        <div class="page-head">
+          <h2>موجودی</h2>
+          <span class="date" id="invCount"></span>
+        </div>
+        <input class="search" id="invSearch" placeholder="جست‌وجو…" autocomplete="off">
+        <div class="card">
+          <form class="add-form inv-form" id="invForm">
+            <input type="text" id="invName" placeholder="نام قلم" autocomplete="off">
+            <select id="invSection" aria-label="دسته"></select>
+            <input type="text" id="invQty" placeholder="جزئیات: برند، وزن، مقدار" autocomplete="off">
+            <input type="text" id="invPrice" placeholder="قیمت CHF" inputmode="decimal" autocomplete="off">
+            <input type="text" id="invExp" placeholder="مصرف" autocomplete="off">
+            <button class="btn" type="submit">اضافه</button>
+          </form>
+        </div>
+        <div id="invSections"></div>
+      </div>
+    </section>
+
+    <section class="tab" data-tab="expenses">
+      <div class="page-inner">
+        <div class="page-head">
+          <h2>خرج‌ها</h2>
+          <span class="date" id="expTitle"></span>
+        </div>
+        <div class="kpi-grid" id="expKpis"></div>
+        <div class="card">
+          <div class="row between">
+            <h3 style="margin:0">ماه‌ها</h3>
+            <span class="badge" id="expMonthHint"></span>
+          </div>
+          <div class="month-strip" id="expMonths"></div>
+        </div>
+        <div class="cols w2">
+          <div class="card">
+            <h3>دسته‌ها</h3>
+            <div class="bars" id="expBars2"></div>
+            <div class="money-row" id="expStores" style="margin-top:12px"></div>
+            <div class="alert" id="expMismatch" style="display:none;margin-top:12px"></div>
+          </div>
+          <div class="card">
+            <h3>بزرگ‌ترین خرج هر دسته</h3>
+            <div id="expTop" class="top-list"></div>
+            <h3 style="margin-top:16px">برگشتی و بدهی</h3>
+            <div id="expAdjust"></div>
+          </div>
+        </div>
+        <div class="card receipt-drop" id="receiptDrop">
+          <div class="row between">
+            <h3 style="margin:0">🧾 عکس رسید</h3>
+            <button class="btn ghost" id="receiptPick" type="button">انتخاب</button>
+          </div>
+          <input type="file" id="receiptFile" accept="image/*" multiple hidden>
+          <div id="receiptRecent" class="receipt-recent"></div>
+        </div>
+        <div class="cols w2">
+          <div class="card">
+            <h3>ثبت خرج</h3>
+            <form class="add-form col" id="expForm">
+              <input type="text" id="expItem" placeholder="قلم" autocomplete="off">
+              <div class="row" style="gap:8px">
+                <select id="expStore" style="flex:1">
+                  <option>لیدل</option><option>آلدی</option><option>میگروس</option><option>اوتوز</option><option>اکشن</option><option>ییسک</option><option>دیکاتلون</option><option>H&amp;M</option><option>نیویورکر</option><option>C&amp;A</option><option>متفرقه</option>
+                </select>
+                <select id="expCat" style="flex:1">
+                  <option>خوراک</option><option>خانه — مصرفی</option><option>خانه — غیرمصرفی</option><option>شخصی</option><option>بیرون‌خوراک</option><option>بهداشت</option><option>حمل‌ونقل</option><option>تحصیل</option><option>سرگرمی</option><option>چلسمه</option><option>برگشتی</option>
+                </select>
+              </div>
+              <div class="row" style="gap:8px">
+                <input type="text" id="expAmount" placeholder="مبلغ" style="flex:1" autocomplete="off">
+                <input type="text" id="expDate" placeholder="2026-10-24" style="flex:1;direction:ltr" autocomplete="off">
+              </div>
+              <button class="btn" type="submit">ثبت</button>
+            </form>
+          </div>
+          <div class="card">
+            <h3>ردیف‌ها <span class="badge" id="expCount"></span></h3>
+            <input class="search" id="expSearch" placeholder="جست‌وجو…" style="margin-bottom:8px" autocomplete="off">
+            <div class="table-wrap"><table id="expTable"></table></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="tab" data-tab="recipes">
+      <div class="page-inner">
+        <div class="page-head">
+          <h2>دستورها</h2>
+          <button class="btn ghost fav-filter" id="recipeFavOnly" type="button">★</button>
+        </div>
+        <div class="hero-sub" id="recipeCount">—</div>
+        <div class="card recipe-toolbar">
+          <div class="recipe-search-row">
+            <input class="search" id="recipeSearch" placeholder="جست‌وجو در نام، دسته یا برچسب…" style="margin-bottom:0" autocomplete="off">
+            <select id="recipeSort" class="recipe-sort" title="ترتیب">
+              <option value="default">علاقه‌مندی‌ها اول</option>
+              <option value="time">سریع‌ترین</option>
+              <option value="name">الفبا</option>
+              <option value="new">تازه‌ترین</option>
+            </select>
+            <div class="segmented" id="recipeGroupToggle" role="group" aria-label="گروه‌بندی">
+              <button type="button" data-group="time" class="on">زمان</button>
+              <button type="button" data-group="cat">دسته</button>
+            </div>
+          </div>
+          <div class="chip-row" id="recipeCats"></div>
+          <div class="chip-row" id="recipeTimes"></div>
+        </div>
+        <div id="recipeFeatured" class="recipe-featured"></div>
+        <div id="recipeGrid" class="recipe-groups"></div>
+
+        <div class="recipe-modal" id="recipeModal" hidden>
+          <div class="recipe-sheet" role="dialog" aria-modal="true">
+            <div class="recipe-sheet-head">
+              <button class="icon-round" id="recipeClose" type="button" title="بستن">✕</button>
+              <div class="recipe-sheet-title" id="recipeSheetTitle"></div>
+              <div class="recipe-sheet-actions">
+                <button class="fav-star big" id="recipeFavBtn" type="button" title="علاقه‌مندی">★</button>
+                <button class="btn ghost" id="cookBtn" type="button">پختم</button>
+                <button class="btn ghost" id="printBtn" type="button">چاپ</button>
+              </div>
+            </div>
+            <div class="recipe-sheet-meta" id="recipeSheetMeta"></div>
+            <div class="md" id="recipeView"><p class="empty">یک دستور انتخاب کن.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="tab" data-tab="chat">
+      <div class="chat-shell">
+        <div class="chat-top">
+          <select id="sessionSelect"></select>
+          <button class="btn ghost" id="newChatBtn" type="button">گفت‌وگوی تازه</button>
+          <button class="btn ghost" id="stopBtn" type="button" style="display:none">توقف</button>
+          <button class="btn ghost" id="unstickBtn" type="button" style="display:none" title="اگر جواب نیامد">رفع گیر</button>
+          <span class="badge" id="chatModel" title="مدل گفت‌وگو"></span>
+          <span class="badge" id="chatStatus"></span>
+        </div>
+        <div class="messages" id="chatMessages"></div>
+        <button class="scroll-bottom" id="chatScroll" type="button" aria-label="برو به آخر">↓</button>
+        <form class="composer" id="chatForm">
+          <textarea id="chatInput" rows="1" placeholder="بپرس… یا میکروفن را بزن"></textarea>
+          <button class="btn ghost mic" id="micBtn" type="button" title="با صدا بگو">🎙</button>
+          <button class="btn" type="submit">ارسال</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="ناوبری">
+    <button class="active" data-tab="dash"><span class="ico">◎</span>داشبورد</button>
+    <button data-tab="shopping"><span class="ico">🛒</span>خرید</button>
+    <button data-tab="inventory"><span class="ico">🧺</span>موجودی</button>
+    <button data-tab="expenses"><span class="ico">🧾</span>خرج‌ها</button>
+    <button data-tab="recipes"><span class="ico">📖</span>دستورها</button>
+  </nav>
+
+  <button class="fab" id="fab" title="افزودن سریع">+</button>
+
+  <div class="overlay quick-sheet" id="quickSheet" hidden>
+    <div class="dialog">
+      <h3>افزودن سریع</h3>
+      <div class="quick-grid">
+        <button type="button" class="quick-opt" data-quick="shop"><span class="qico">🛒</span>به لیست خرید</button>
+        <button type="button" class="quick-opt" data-quick="inv"><span class="qico">🧺</span>به موجودی</button>
+        <button type="button" class="quick-opt" data-quick="exp"><span class="qico">🧾</span>ثبت خرج</button>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn ghost" data-quick-cancel>انصراف</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-rail" id="toastRail"></div>
+  <script src="/app.js?v=35"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+.product-picture {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 42px;
+  block-size: 42px;
+  border-radius: 13px;
+  background: #f4f1e6;
+  font-size: 1.45rem;
+  line-height: 1;
+  user-select: none;
+}

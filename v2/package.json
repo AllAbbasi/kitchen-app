@@ -1,0 +1,37 @@
+{
+  "name": "kitchen-v2",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "api": "node server/index.mjs",
+    "test": "node --test test/*.test.mjs",
+    "check": "tsc --noEmit",
+    "build": "npm run check && vite build && node scripts/build-planner.mjs",
+    "start": "node server/index.mjs",
+    "build:cloudflare": "npm run check && node scripts/build-cloudflare.mjs"
+  },
+  "dependencies": {
+    "@paddleocr/paddleocr-js": "0.4.2",
+    "@techstark/opencv-js": "4.10.0-release.1",
+    "@tesseract.js-data/deu": "1.0.0",
+    "@tesseract.js-data/fra": "1.0.0",
+    "lucide-react": "1.84.0",
+    "onnxruntime-web": "1.24.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "tesseract.js": "7.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.4",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.0",
+    "typescript": "6.0.3",
+    "vite": "8.4.0"
+  }
+}

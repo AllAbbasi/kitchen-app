@@ -1,0 +1,143 @@
+{
+  "version": "6",
+  "dialect": "sqlite",
+  "id": "10e947a6-d05f-40ee-bfab-1f46e9151d18",
+  "prevId": "d150247b-12f5-46a5-92b0-ab0a25903645",
+  "tables": {
+    "v2_expenses": {
+      "name": "v2_expenses",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "date": {
+          "name": "date",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "store": {
+          "name": "store",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "category": {
+          "name": "category",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "item": {
+          "name": "item",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "amount_cents": {
+          "name": "amount_cents",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "v2_expenses_date": {
+          "name": "v2_expenses_date",
+          "columns": [
+            "date DESC",
+            "id DESC"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "v2_expenses_date_check": {
+          "name": "v2_expenses_date_check",
+          "value": "date GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'"
+        },
+        "v2_expenses_amount_check": {
+          "name": "v2_expenses_amount_check",
+          "value": "typeof(amount_cents) = 'integer' AND amount_cents <> 0"
+        }
+      }
+    },
+    "kitchen_state": {
+      "name": "kitchen_state",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "revision": {
+          "name": "revision",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "payload": {
+          "name": "payload",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "kitchen_state_id_check": {
+          "name": "kitchen_state_id_check",
+          "value": "id = 1"
+        },
+        "kitchen_state_revision_check": {
+          "name": "kitchen_state_revision_check",
+          "value": "revision >= 0"
+        },
+        "kitchen_state_payload_check": {
+          "name": "kitchen_state_payload_check",
+          "value": "json_valid(payload)"
+        }
+      }
+    }
+  },
+  "views": {},
+  "enums": {},
+  "_meta": {
+    "schemas": {},
+    "tables": {},
+    "columns": {}
+  },
+  "internal": {
+    "indexes": {
+      "v2_expenses_date": {
+        "columns": {
+          "date DESC": {
+            "isExpression": true
+          },
+          "id DESC": {
+            "isExpression": true
+          }
+        }
+      }
+    }
+  }
+}

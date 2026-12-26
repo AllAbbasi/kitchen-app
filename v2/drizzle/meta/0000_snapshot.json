@@ -1,0 +1,62 @@
+{
+  "version": "6",
+  "dialect": "sqlite",
+  "id": "d150247b-12f5-46a5-92b0-ab0a25903645",
+  "prevId": "00000000-0000-0000-0000-000000000000",
+  "tables": {
+    "kitchen_state": {
+      "name": "kitchen_state",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "revision": {
+          "name": "revision",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "payload": {
+          "name": "payload",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "kitchen_state_id_check": {
+          "name": "kitchen_state_id_check",
+          "value": "id = 1"
+        },
+        "kitchen_state_revision_check": {
+          "name": "kitchen_state_revision_check",
+          "value": "revision >= 0"
+        },
+        "kitchen_state_payload_check": {
+          "name": "kitchen_state_payload_check",
+          "value": "json_valid(payload)"
+        }
+      }
+    }
+  },
+  "views": {},
+  "enums": {},
+  "_meta": {
+    "schemas": {},
+    "tables": {},
+    "columns": {}
+  },
+  "internal": {
+    "indexes": {}
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "6",
+      "when": 1795988846137,
+      "tag": "0001_kitchen_state",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1795988846683,
+      "tag": "0002_expenses",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1795988847249,
+      "tag": "0003_recipe_activity",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1795989323476,
+      "tag": "0004_purchase_imports",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1795989976390,
+      "tag": "0005_legacy_expense_provenance",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1795995819084,
+      "tag": "0006_receipt_scan_usage",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1797815383002,
+      "tag": "0007_monthly_budgets",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1797818339771,
+      "tag": "0008_telegram",
+      "breakpoints": true
+    }
+  ]
+}
