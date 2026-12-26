@@ -3,6 +3,7 @@ import type { FormEvent, ReactNode } from 'react';
 import { ArrowLeft, ArrowRight, Camera, Check, ChefHat, ChevronLeft, ChevronRight, CircleAlert, FileJson, House, Leaf, List, Mic, Package, Pencil, Send, Settings, ShoppingBasket, WalletCards, X } from 'lucide-react';
 import { getKitchen, runOperation } from './api';
 import { parseChf } from './item-display';
+import { About } from './About';
 import { isEnglish, label, locale, message, productLabel, saveSettings, settings, t } from './language';
 import type { LanguageSettings } from './language';
 import { TelegramInbox, TelegramSettings, useTelegram, type TelegramPhoto } from './TelegramInbox';
@@ -156,6 +157,7 @@ function LanguageControl({ inbox }: { inbox: ReturnType<typeof useTelegram> }) {
           </button>
           {inbox.data?.enabled !== false && <TelegramSettings inbox={inbox} onOpen={() => { dialog.current?.close(); inbox.show(); }} />}
           <Members />
+          <About />
         </form>
       </dialog>
     </>

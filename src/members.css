@@ -21,5 +21,6 @@
 .members .members__check { display: flex; align-items: center; gap: 8px; font-weight: 400; }
 .members input[type=checkbox] { inline-size: 18px; block-size: 18px; accent-color: var(--forest); }
 .members p { font-size: .85rem; line-height: 1.7; overflow-wrap: anywhere; }
+.about a { display: inline-flex; flex-wrap: wrap; gap: 0 5px; align-items: center; min-block-size: 36px; color: var(--forest); text-decoration: underline; text-underline-offset: 3px; }
 .members__quiet { border-color: var(--line); background: var(--surface); }
 .members__danger { color: #fff; background: #a14132; }
