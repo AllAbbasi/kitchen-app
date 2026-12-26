@@ -7,7 +7,7 @@ const digits = (value) => value.replace(/[۰-۹٠-٩]/g, digit => String(digit.c
 export const priceSearchKey = (value) => normalizeFa(digits(value.normalize('NFKD')).replace(/\p{M}/gu, ''));
 
 const storeNames = [
-  ['Migros', 'میگروس', 'Migros Valais'],
+  ['Migros', 'میگروس'],
   ['Denner', 'دنر', 'دنّر'],
   ['Lidl', 'لیدل'],
   ['Coop', 'کوپ'],

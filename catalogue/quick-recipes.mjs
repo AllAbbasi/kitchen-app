@@ -190,7 +190,7 @@ https://www.recipesfromitaly.com/pasta-puttanesca-recipe/
     image_local: '/recipe-images/tuna-melt.jpg',
     image_source: 'https://commons.wikimedia.org/wiki/File:Tuna_melt_-_Massachusetts.jpg',
     ingredients: [
-      'نان تست یا نان سوئیسی: ۴ برش',
+      'نان تست یا هر نان برشی: ۴ برش',
       'تن ماهی: ۱ قوطی ۱۶۰ گرمی',
       'ماست یونانی یا مایونز: ۳ قاشق غذاخوری',
       'خردل دیژون: ۱ قاشق چایخوری (اختیاری)',
@@ -217,7 +217,7 @@ https://www.recipesfromitaly.com/pasta-puttanesca-recipe/
 
 برای دو ساندویچ:
 
-- نان تست یا نان سوئیسی: ۴ برش
+- نان تست یا هر نان برشی: ۴ برش
 - تن ماهی: ۱ قوطی ۱۶۰ گرمی
 - ماست یونانی یا مایونز: ۳ قاشق غذاخوری
 - خردل دیژون: ۱ قاشق چایخوری (اختیاری)

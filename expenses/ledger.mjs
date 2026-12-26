@@ -1,11 +1,11 @@
 import { badInput, object, text } from '../server/validation.mjs';
 
-const swissDate = new Intl.DateTimeFormat('sv-SE', {
+const localDay = new Intl.DateTimeFormat('sv-SE', {
   timeZone: 'Europe/Zurich', year: 'numeric', month: '2-digit', day: '2-digit',
 });
 
 export function getExpensePeriod(value) {
-  const today = swissDate.format(new Date());
+  const today = localDay.format(new Date());
   const currentMonth = today.slice(0, 7);
   const month = value ?? currentMonth;
   if (typeof month !== 'string' || !/^(?:17|18|19|20|21)\d{2}-(?:0[1-9]|1[0-2])$/.test(month)) {
