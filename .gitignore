@@ -1,26 +1,24 @@
 # Secrets and machine-specific settings
-auth.env
-config.json
 .env
 .env.*
+.dev.vars
+.dev.vars.*
 
-# Live data and local backups
+# Household data, local databases and backups
 data/*.db
 data/*.db-*
-data/*.db.tmp
+data/*.db.*
 backups/
-vault/
-# One-off scripts that hold household records
 private/
 
-# The full cookbook's photos come from other sites and are not ours to publish
+# Photos of a private cookbook come from other sites and are not ours to publish
 public/recipe-images/
 
-# Downloaded runtimes and generated files
-runtime/
-*.log
+# Dependencies, build output and local tool caches
 node_modules/
-.DS_Store
-
-# Local Cloudflare CLI session cache
+dist/
+dist-cloudflare/
+runtime/
 .wrangler/
+*.log
+.DS_Store

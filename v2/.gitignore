@@ -1,8 +1,0 @@
-dist/
-dist-cloudflare/
-.wrangler/
-.dev.vars
-.dev.vars.*
-
-# Private hosting project settings
-.openai/

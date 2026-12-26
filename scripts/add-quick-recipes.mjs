@@ -1,5 +1,5 @@
 // Insert or refresh the curated quick-pasta recipes in SQLite.
-import { quickRecipes, quickCollection } from '../data/quick-recipes.mjs';
+import { quickRecipes, quickCollection } from '../catalogue/quick-recipes.mjs';
 import { getDb, tx, closeDb } from '../lib/db.mjs';
 
 const normalizeSearch = (s) => String(s || '')
