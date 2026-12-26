@@ -6,7 +6,6 @@ import { contentSecurityPolicy, immutableAsset } from '../receipts/ocr-headers.m
 import { extractReceipt } from '../receipts/scan.mjs';
 import { pantryDraft } from '../receipts/pantry-draft.mjs';
 import { maxPurchaseBytes } from '../purchases/input.mjs';
-import { plannerFiles, plannerHeaders } from '../scripts/planner-assets.mjs';
 import { configureDatabase, root } from './database.mjs';
 
 await configureDatabase();
@@ -24,7 +23,6 @@ const externalOrigin = process.env.KITCHEN_V2_ORIGIN
 const host = '127.0.0.1';
 const maxBodyBytes = maxPurchaseBytes;
 const dist = path.join(root, 'v2', 'dist');
-const plan = path.join(dist, 'plan');
 const files = path.join(root, 'public');
 
 const mime = {
@@ -114,8 +112,7 @@ function sharedAsset(pathname) {
 }
 
 async function staticFile(req, res, pathname) {
-  const plannerAsset = plannerFiles.get(pathname);
-  const target = plannerAsset ? { folder: plan, name: plannerAsset } : sharedAsset(pathname) || {
+  const target = sharedAsset(pathname) || {
     folder: dist,
     name: pathname === '/' ? 'index.html' : decodeURIComponent(pathname.slice(1)),
   };
@@ -128,8 +125,6 @@ async function staticFile(req, res, pathname) {
     throw error;
   }
   if (!absolute.startsWith(folder + path.sep)) return false;
-  // Reject paths that become planner files only after decoding or resolving a symlink.
-  if (absolute.startsWith(plan + path.sep) && (!plannerAsset || absolute !== path.join(plan, plannerAsset))) return false;
   const type = mime[path.extname(absolute).toLowerCase()];
   if (!type) return false;
   const stat = fs.statSync(absolute);
@@ -139,7 +134,6 @@ async function staticFile(req, res, pathname) {
     'Content-Length': stat.size,
     'Cache-Control': pathname === '/' ? 'no-cache'
       : immutableAsset(pathname) ? 'public, max-age=31536000, immutable' : 'public, max-age=3600',
-    ...(plannerAsset ? plannerHeaders : {}),
   });
   if (req.method === 'HEAD') res.end();
   else await pipeline(fs.createReadStream(absolute), res);
@@ -203,11 +197,6 @@ const server = http.createServer({ requestTimeout: 15000, headersTimeout: 10000 
     }
 
     if (req.method === 'GET' || req.method === 'HEAD') {
-      if (pathname === '/plan') {
-        res.writeHead(308, { ...plannerHeaders, Location: '/plan/' + url.search });
-        return res.end();
-      }
-      if (pathname.startsWith('/plan/') && !plannerFiles.has(pathname)) throw new ApiError(404, 'فایل پیدا نشد.');
       if (await staticFile(req, res, pathname)) return;
       if (pathname === '/' && !fs.existsSync(path.join(dist, 'index.html'))) {
         throw new ApiError(503, 'رابط آماده نیست. ابتدا npm run build را در پوشه v2 اجرا کنید.');

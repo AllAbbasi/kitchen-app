@@ -1,5 +1,5 @@
 // The only pages served before sign-in. They load nothing private: styles are inline and
-// the fonts are the two already published with /plan/.
+// the two fonts are the only files served before sign-in.
 const inviteScript = `(function () {
   var values = new URLSearchParams(location.hash.slice(1));
   var token = document.getElementById('token');
@@ -11,8 +11,8 @@ const inviteScript = `(function () {
 })();`;
 
 const style = `
-@font-face{font-family:Vazirmatn;src:url('/plan/Vazirmatn.woff2') format('woff2');font-weight:100 500;font-display:swap}
-@font-face{font-family:Vazirmatn;src:url('/plan/Vazirmatn-Bold.woff2') format('woff2');font-weight:600 900;font-display:swap}
+@font-face{font-family:Vazirmatn;src:url('/fonts/Vazirmatn.woff2') format('woff2');font-weight:100 500;font-display:swap}
+@font-face{font-family:Vazirmatn;src:url('/fonts/Vazirmatn-Bold.woff2') format('woff2');font-weight:600 900;font-display:swap}
 *{box-sizing:border-box}
 body{margin:0;min-height:100dvh;display:grid;place-items:center;padding:20px;background:#f8f6f0;color:#192c23;font-family:Vazirmatn,Tahoma,system-ui,sans-serif;color-scheme:light}
 main{width:min(100%,370px);padding:28px 24px;background:#fffdfa;border-radius:24px;box-shadow:0 1px 2px #172e220a,0 14px 44px #172e2214}

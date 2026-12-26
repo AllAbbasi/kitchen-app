@@ -1,8 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
-import { ArrowLeft, ArrowRight, Camera, Check, ChefHat, ChevronLeft, ChevronRight, CircleAlert, Ellipsis, FileJson, House, Leaf, List, Mic, Package, Pencil, ReceiptText, Send, Settings, ShoppingBasket, WalletCards, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Camera, Check, ChefHat, ChevronLeft, ChevronRight, CircleAlert, FileJson, House, Leaf, List, Mic, Package, Pencil, Send, Settings, ShoppingBasket, WalletCards, X } from 'lucide-react';
 import { getKitchen, runOperation } from './api';
-import { features } from './features';
 import { parseChf } from './item-display';
 import { isEnglish, label, locale, message, productLabel, saveSettings, settings, t } from './language';
 import type { LanguageSettings } from './language';
@@ -18,21 +17,16 @@ const PantryQuickAdd = lazy(() => import('./PantryQuickAdd').then(module => ({ d
 const PurchaseImport = lazy(() => import('./PurchaseImport').then(module => ({ default: module.PurchaseImport })));
 const Recipes = lazy(() => import('./Recipes').then(module => ({ default: module.Recipes })));
 const Expenses = lazy(() => import('./Expenses').then(module => ({ default: module.Expenses })));
-const Household = lazy(() => import('./Household').then(module => ({ default: module.Household })));
 const Cook = lazy(() => import('./Cook').then(module => ({ default: module.Cook })));
 const CookPreview = lazy(() => import('./Cook').then(module => ({ default: module.CookPreview })));
 
-const mainPages = [
+const pages = [
   { id: 'overview', label: t('خانه', 'Home'), icon: House },
   { id: 'pantry', label: t('موجودی', 'Pantry'), icon: Package },
   { id: 'shopping', label: t('لیست خرید', 'Shopping'), icon: ShoppingBasket },
   { id: 'expenses', label: t('هزینه‌ها', 'Expenses'), icon: WalletCards },
   { id: 'recipes', label: t('پیشنهاد غذا', 'Cook'), icon: ChefHat },
 ] as const;
-const morePages = ([
-  { id: 'household', label: t('قبض‌های خانه', 'Household bills'), icon: ReceiptText, enabled: features.household },
-] as const).filter(item => item.enabled);
-const pages = [...mainPages, ...morePages];
 const ForwardArrow = isEnglish ? ArrowRight : ArrowLeft;
 const ForwardChevron = isEnglish ? ChevronRight : ChevronLeft;
 const brand = t('آشپزخانه', 'Kitchen');
@@ -43,9 +37,7 @@ const dateFormat = new Intl.DateTimeFormat(isEnglish ? locale : 'fa-IR-u-ca-pers
 });
 
 function currentPage(): KitchenPage {
-  const hash = location.hash.slice(1);
-  // Bookmarks of the earlier meal planner page open its replacement.
-  return pages.find(({ id }) => id === (hash === 'plan' ? 'recipes' : hash))?.id ?? 'overview';
+  return pages.find(({ id }) => id === location.hash.slice(1))?.id ?? 'overview';
 }
 
 function messageFor(error: unknown) {
@@ -65,44 +57,14 @@ function PageLink({ page, children, className }: {
 }
 
 function Navigation({ page }: { page: KitchenPage }) {
-  const menu = useRef<HTMLDialogElement>(null);
-  const activeExtra = morePages.some(item => item.id === page);
-  useEffect(() => { menu.current?.close(); }, [page]);
   return (
-    <>
-      <nav aria-label={t('صفحه‌های آشپزخانه', 'Kitchen pages')} className="app-nav">
-        {pages.map(({ id, label: title, icon: Icon }, index) => (
-          <a key={id} href={`#${id}`} aria-current={id === page ? 'page' : undefined}
-            className={index >= mainPages.length && morePages.length > 1 ? 'app-nav__extra' : undefined}>
-            <Icon size={21} strokeWidth={1.8} aria-hidden="true" /><span>{title}</span>
-          </a>
-        ))}
-        {morePages.length > 1 && (
-          <button type="button" className="app-nav__more" aria-haspopup="dialog" aria-controls="app-more"
-            data-active={activeExtra} onClick={() => menu.current?.showModal()}>
-            <Ellipsis size={21} aria-hidden="true" /><span>{t('بیشتر', 'More')}</span>
-          </button>
-        )}
-      </nav>
-      {morePages.length > 1 && (
-        <dialog id="app-more" className="add-dialog app-more" ref={menu} aria-labelledby="app-more-title"
-          onClick={event => { if (event.target === event.currentTarget) menu.current?.close(); }}>
-          <div className="add-dialog__content">
-            <header className="add-dialog__header">
-              <h2 id="app-more-title">{t('بیشتر', 'More')}</h2>
-              <button className="icon-button" type="button" onClick={() => menu.current?.close()} aria-label={t('بستن', 'Close')}><X size={22} /></button>
-            </header>
-            <nav aria-label={t('صفحه‌های دیگر', 'More pages')}>
-              {morePages.map(({ id, label: title, icon: Icon }) => (
-                <a key={id} href={`#${id}`} aria-current={id === page ? 'page' : undefined} onClick={() => menu.current?.close()}>
-                  <Icon size={21} aria-hidden="true" />{title}<ForwardChevron size={17} aria-hidden="true" />
-                </a>
-              ))}
-            </nav>
-          </div>
-        </dialog>
-      )}
-    </>
+    <nav aria-label={t('صفحه‌های آشپزخانه', 'Kitchen pages')} className="app-nav">
+      {pages.map(({ id, label: title, icon: Icon }) => (
+        <a key={id} href={`#${id}`} aria-current={id === page ? 'page' : undefined}>
+          <Icon size={21} strokeWidth={1.8} aria-hidden="true" /><span>{title}</span>
+        </a>
+      ))}
+    </nav>
   );
 }
 
@@ -474,7 +436,7 @@ export function App() {
     return 'saved';
   }, [refresh]);
   const openPurchaseImport = () => setPurchaseImportOpen('manual');
-  const kitchenPage = page === 'overview' || page === 'pantry' || page === 'shopping' || page === 'household';
+  const kitchenPage = page === 'overview' || page === 'pantry' || page === 'shopping';
 
   return (
     <div className="app-frame">
@@ -517,7 +479,6 @@ export function App() {
             {page === 'shopping' && state && <Shopping state={state} addToList={addToList} mutate={mutate} openPurchaseImport={openPurchaseImport} />}
             {page === 'expenses' && <Expenses mutate={mutate} today={state?.today} purchasesVersion={purchasesVersion} />}
             {page === 'recipes' && <CookPage state={state} addToList={addToList} mutate={mutate} />}
-            {features.household && page === 'household' && state && <Household today={state.today} />}
           </Suspense>
         </main>
       </div>

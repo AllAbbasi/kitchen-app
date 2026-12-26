@@ -5,7 +5,7 @@ import { verifyGet } from '../scripts/release-check.mjs';
 const origin = 'https://kitchen.invalid';
 const password = 'test-only';
 
-for (const [route, stale, auth] of [['/plan/', 401, undefined], ['/api/telegram', 404, password]]) {
+for (const [route, stale, auth] of [['/api/telegram', 404, password]]) {
   test(`post-deploy GET ${route} waits for propagation and preserves authentication`, async t => {
     let elapsed = 0;
     t.mock.method(globalThis, 'fetch', async (target, init) => {
@@ -23,9 +23,9 @@ for (const [route, stale, auth] of [['/plan/', 401, undefined], ['/api/telegram'
 
 test('a permanently stale Worker fails after a bounded wait', async t => {
   let elapsed = 0;
-  t.mock.method(globalThis, 'fetch', async () => new Response(null, { status: 401 }));
+  t.mock.method(globalThis, 'fetch', async () => new Response(null, { status: 404 }));
   const pause = ms => { elapsed += ms; assert.ok(elapsed <= 30_000); };
-  await assert.rejects(verifyGet(origin, '/plan/', 200, { afterDeploy: true, pause }), /HTTP 401/);
+  await assert.rejects(verifyGet(origin, '/api/telegram', 200, { password, afterDeploy: true, pause }), /HTTP 404/);
   assert.ok(elapsed >= 20_000);
 });
 
@@ -33,9 +33,9 @@ test('preflight, private data exposure and unexpected errors fail on the first r
   let status;
   t.mock.method(globalThis, 'fetch', async () => new Response(null, { status }));
   for (const [route, expected, actual, options] of [
-    ['/plan/', 200, 401, {}], ['/api/health', 200, 404, { password }],
+    ['/', 200, 401, {}], ['/api/health', 200, 404, { password }],
     ['/api/state', 401, 200, { afterDeploy: true }], ['/api/state', 200, 401, { password, afterDeploy: true }],
-    ['/api/telegram', 200, 401, { password, afterDeploy: true }], ['/plan/', 200, 500, { afterDeploy: true }],
+    ['/api/telegram', 200, 401, { password, afterDeploy: true }], ['/', 200, 500, { afterDeploy: true }],
   ]) {
     status = actual;
     const pause = () => assert.fail('Unexpected retry');

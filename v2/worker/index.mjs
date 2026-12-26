@@ -1,7 +1,6 @@
 import { resumeScans } from './telegram-media.mjs';
 import { readerRequest } from './telegram-inbox.mjs';
 import { contentSecurityPolicy, immutableAsset } from '../receipts/ocr-headers.mjs';
-import { plannerFiles, plannerHeaders } from '../scripts/planner-assets.mjs';
 import { api, failure, json, readJson } from './api.mjs';
 import { householdApi } from './household.mjs';
 import { accountApi, publicAccountRoute } from './accounts.mjs';
@@ -9,21 +8,17 @@ import { checkOrigin, checkPrivateAccess } from './private-access.mjs';
 import { telegramApi } from './telegram.mjs';
 import { routeReader, routeWebhook } from './telegram-route.mjs';
 
-async function publicPlan(request, env, url) {
-  if (env.KITCHEN_STANDALONE !== '1' || !['GET', 'HEAD'].includes(request.method)) {
-    return new Response(null, { status: 404 });
-  }
-  if (url.pathname === '/plan') {
-    return new Response(null, { status: 308, headers: { ...plannerHeaders, Location: '/plan/' + url.search } });
-  }
-  if (!plannerFiles.has(url.pathname)) return new Response(null, { status: 404 });
-  // Never forward a household's credentials, cookies, query, or rewrites to public assets.
+// The sign-in page shows the app's fonts before anyone has signed in.
+const signInFonts = new Set(['/fonts/Vazirmatn.woff2', '/fonts/Vazirmatn-Bold.woff2']);
+
+async function publicFont(request, env, url) {
+  // Never forward a household's credentials, cookies or query to public assets.
   const asset = await env.ASSETS.fetch(new Request(new URL(url.pathname, url.origin), {
     method: request.method, redirect: 'manual',
   }));
   if (asset.status !== 200 || asset.redirected) return new Response(null, { status: 404 });
-  const headers = new Headers(plannerHeaders);
-  for (const name of ['Content-Type', 'Content-Encoding', 'Content-Length', 'ETag', 'Last-Modified']) {
+  const headers = new Headers({ 'Cache-Control': 'public, max-age=86400', 'X-Content-Type-Options': 'nosniff' });
+  for (const name of ['Content-Type', 'Content-Length', 'ETag']) {
     const value = asset.headers.get(name);
     if (value) headers.set(name, value);
   }
@@ -37,7 +32,7 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     try {
-      if (url.pathname === '/plan' || url.pathname.startsWith('/plan/')) return await publicPlan(request, env, url);
+      if (signInFonts.has(url.pathname) && ['GET', 'HEAD'].includes(request.method)) return await publicFont(request, env, url);
       if (url.pathname === '/api/telegram/webhook') return await routeWebhook(request, env, url, () => readJson(request, url), ctx);
       const scan = await routeReader(request, env) ?? await readerRequest(request, env, url);
       if (scan) return scan;

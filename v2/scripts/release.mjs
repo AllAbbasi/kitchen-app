@@ -13,7 +13,7 @@ function load(file) {
   if (statSync(file).mode & 0o077) throw new Error('Restrict ' + file + ' to its owner with chmod 600.');
   return JSON.parse(readFileSync(file, 'utf8'));
 }
-const { worker, origin, database, account, archive } = load('v2/.env.release.json');
+const { worker, origin, database, account } = load('v2/.env.release.json');
 if (!/^[a-z][a-z0-9-]{1,61}[a-z0-9]$/.test(worker) || !/^[a-f0-9]{32}$/.test(account) ||
     !/^[a-f0-9-]{36}$/.test(database) || new URL(origin).origin !== origin ||
     !origin.startsWith('https://' + worker + '.') || !/^https:\/\/[a-z0-9-]+\.[a-z0-9-]+\.workers\.dev$/.test(origin)) {
@@ -70,10 +70,6 @@ async function release() {
   }
   await verifyGet(origin, '/api/state', 401);
   await verifyGet(origin, '/api/state', 200, { password });
-  if (existsSync('v2/plan/index.html')) await verifyGet(origin, '/plan/', 200, { afterDeploy: true });
-  if (archive && existsSync('v2/scripts/restore-depleted.mjs')) {
-    run(process.execPath, ['v2/scripts/restore-depleted.mjs', '--backup', archive, ...args, '--remote']);
-  }
   if (telegram) {
     const status = await (await verifyGet(origin, '/api/telegram', 200, { password, afterDeploy: true })).json();
     if (!status.enabled || status.bot !== secrets.KITCHEN_TELEGRAM_BOT_USERNAME) throw new Error('Telegram setup not confirmed.');

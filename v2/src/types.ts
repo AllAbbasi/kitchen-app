@@ -107,7 +107,7 @@ export type Operation =
 export type Mutate = (payload: Operation, done?: { text: string; undo?: Operation }) => Promise<boolean>;
 // An unknown product needs a category once.
 export type AddToList = (name: string, group?: string) => Promise<'saved' | 'category' | 'failed'>;
-export type KitchenPage = 'overview' | 'pantry' | 'shopping' | 'expenses' | 'recipes' | 'household';
+export type KitchenPage = 'overview' | 'pantry' | 'shopping' | 'expenses' | 'recipes';
 
 export interface Expense {
   id: number;

@@ -90,7 +90,7 @@ svg { flex-shrink: 0; }
   color: #f8f7ea;
 }
 .app-nav { display: grid; gap: 5px; }
-.app-nav a, .app-nav__more, .app-more nav a {
+.app-nav a {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -102,15 +102,11 @@ svg { flex-shrink: 0; }
   font-weight: 600;
   white-space: nowrap;
 }
-.app-nav__more { display: none; border: 0; background: transparent; }
-.app-nav a:hover, .app-nav a[aria-current], .app-more nav a:hover, .app-more nav a[aria-current], .app-nav__more[data-active='true'] {
+.app-nav a:hover, .app-nav a[aria-current] {
   background: var(--sage);
   color: var(--forest-dark);
 }
-.app-nav a[aria-current], .app-nav__more[data-active='true'] { font-weight: 800; }
-.app-more nav { display: grid; gap: 6px; margin-block-start: 10px; }
-.app-more nav a { border: 1px solid var(--line); }
-.app-more nav a > svg:last-child { margin-inline-start: auto; }
+.app-nav a[aria-current] { font-weight: 800; }
 
 .app-workspace { min-inline-size: 0; }
 .app-top {
@@ -353,7 +349,7 @@ svg { flex-shrink: 0; }
   }
   .app-brand { display: none; }
   .app-nav { display: flex; gap: 3px; }
-  .app-nav a, .app-nav__more {
+  .app-nav a {
     flex: 1 1 0;
     flex-direction: column;
     gap: 1px;
@@ -366,11 +362,6 @@ svg { flex-shrink: 0; }
   .mobile-brand { display: flex; align-items: center; gap: 8px; color: var(--forest-dark); font-weight: 800; }
   .app-content { padding-block-end: calc(83px + env(safe-area-inset-bottom, 0px)); }
   .app-toast-region { inset-block-end: calc(67px + env(safe-area-inset-bottom, 0px)); }
-}
-
-@media (max-width: 700px) {
-  .app-nav a.app-nav__extra { display: none; }
-  .app-nav__more { display: flex; }
 }
 
 @media (max-width: 530px) {
@@ -386,7 +377,7 @@ svg { flex-shrink: 0; }
 @media (max-width: 360px) {
   .app-sidebar { padding-inline: 3px; }
   .app-nav { gap: 1px; }
-  .app-nav a, .app-nav__more { font-size: .63rem; }
+  .app-nav a { font-size: .63rem; }
   .dashboard-card__header { flex-wrap: wrap; gap: 7px; }
   .add-dialog__content { padding: 15px; }
   .add-form__columns { grid-template-columns: 1fr; }

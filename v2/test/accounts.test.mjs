@@ -117,10 +117,15 @@ test('strangers get a login page or a 401 and no private bytes', async t => {
   for (const path of ['/api/op', '/api/invites', '/api/members/remove', '/api/password', '/api/logout']) {
     assert.equal((await browser(path, { body: { op: 'inv.add', name: 'x' } })).status, 401);
   }
-  for (const path of ['/assets/app.js', '/fonts/Vazirmatn.woff2', '/_catalogue/index.json']) {
+  for (const path of ['/assets/app.js', '/fonts/other.woff2', '/_catalogue/index.json']) {
     assert.equal((await send(path)).status, 401);
   }
   assert.equal(assets.length, 0);
+  // Only the two fonts of the sign-in page are public, and nothing of the visitor's goes with the request.
+  assert.equal((await send('/fonts/Vazirmatn.woff2?x=1', { headers: { Cookie: 'a=b', Authorization: 'Basic c2VjcmV0' } })).status, 200);
+  assert.equal(assets[0].url, host + '/fonts/Vazirmatn.woff2');
+  assert.equal(assets[0].headers.get('Cookie'), null);
+  assert.equal(assets[0].headers.get('Authorization'), null);
   assert.equal(sql.prepare('SELECT COUNT(*) n FROM users').get().n, 0);
 });
 
