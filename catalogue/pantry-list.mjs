@@ -30,8 +30,8 @@ export function packQuantities(packs) {
 export const isFoodSection = title => FOOD_SECTIONS.includes(title);
 
 /** Plain text of everything at home, ready to paste into a message. */
-export function inventoryText(inventory, { title = '', section = value => value, product = value => value, bullet = '- ', only } = {}) {
-  const block = ({ title: name, products }) => [section(name) + ':', ...products.map(({ name: item, packs }) => {
+export function inventoryText(inventory, { title = '', section = value => value, product = value => value, bullet = '- ', only, arrange = products => products } = {}) {
+  const block = ({ title: name, products }) => [section(name) + ':', ...arrange(products).map(({ name: item, packs }) => {
     const amount = packQuantities(packs);
     return bullet + product(item) + (amount ? ` (${amount})` : '');
   })].join('\n');

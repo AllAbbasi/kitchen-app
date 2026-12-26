@@ -3,10 +3,12 @@ import { useEffect, useId, useRef, useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
 import { productKey } from '../catalogue/items.mjs';
 import { groupShelves, inventoryText, isFoodSection, packQuantities } from '../catalogue/pantry-list.mjs';
+import { productAge, sortItems } from '../catalogue/sort.mjs';
 import { finishedItems } from '../catalogue/stock-activity.mjs';
 import { chfInput, combineItemDetails, formatChf, isoDateInput, parseChf, searchItemText } from './item-display';
 import { label, locale, message, productLabel, t } from './language';
 import { Picture } from './Picture';
+import { SortSelect, useSortOrder } from './SortSelect';
 import type { AddToList, InventoryItem, KitchenState, Mutate } from './types';
 import './pantry.css';
 
@@ -220,6 +222,7 @@ export function DepletedList({ items, onAdd, activeItems }: {
 export function Pantry({ state, mutate, openAdd, addToList }: PantryProps) {
   const [query, setQuery] = useState('');
   const [view, setView] = useState<View>('all');
+  const [order, setOrder] = useSortOrder();
   const [dialog, setDialog] = useState<Dialog | null>(null);
   const [copied, setCopied] = useState(false);
   const [copyText, setCopyText] = useState('');
@@ -239,12 +242,16 @@ export function Pantry({ state, mutate, openAdd, addToList }: PantryProps) {
   const due = new Map(state.expiring.map(({ id, days }) => [id, days]));
   const daysToDue = (item: InventoryItem) => due.get(item.id);
   const matches = (...values: unknown[]) => !search || searchItemText(values.join(' ')).includes(search);
-  const shelves: { title: string; products: Product[] }[] = groupShelves(state.inventory);
+  const arrange = <Item extends Pick<Product, 'name' | 'packs'>>(list: Item[]) =>
+    sortItems(list, order, { locale, name: product => productLabel(product.name), age: productAge });
+  const shelves: { title: string; products: Product[] }[] = groupShelves(state.inventory)
+    .map(({ title, products }) => ({ title, products: arrange(products) }));
   const products = shelves.flatMap(shelf => shelf.products);
   const expiring = (product: Product) => product.packs.some(pack => daysToDue(pack) !== undefined);
   const depleted = finishedItems(state);
-  const finished = depleted.filter(item => matches(item.name, productLabel(item.name)))
-    .sort((a, b) => String(b.props['تاریخ'] ?? '').localeCompare(String(a.props['تاریخ'] ?? '')));
+  const finished = sortItems(depleted.filter(item => matches(item.name, productLabel(item.name))), order, {
+    locale, name: item => productLabel(item.name), age: item => ({ date: String(item.props['تاریخ'] ?? ''), id: 0 }),
+  });
   const listed = new Set(state.shopping.flatMap(section => [section.items, ...section.groups.map(group => group.items)])
     .flat().filter(item => !item.done).map(item => productKey(item.label || item.text)));
   const counts = {
@@ -296,7 +303,7 @@ export function Pantry({ state, mutate, openAdd, addToList }: PantryProps) {
   }
 
   async function copy() {
-    const text = inventoryText(state.inventory, { title: t('موجودی خانه', 'At home'), section: label, product: productLabel, only: chosen });
+    const text = inventoryText(state.inventory, { title: t('موجودی خانه', 'At home'), section: label, product: productLabel, only: chosen, arrange });
     try {
       await navigator.clipboard.writeText(text);
       setCopied(true);
@@ -410,10 +417,13 @@ export function Pantry({ state, mutate, openAdd, addToList }: PantryProps) {
             </button>
           ))}
         </div>
-        <label className="workbench-search">
-          <Search size={17} aria-hidden="true" />
-          <input type="search" aria-label={t('جست‌وجو در موجودی', 'Search pantry')} placeholder={t('جست‌وجو', 'Search')} value={query} onChange={(event) => setQuery(event.target.value)} />
-        </label>
+        <div className="workbench-filters">
+          <SortSelect value={order} onChange={setOrder} />
+          <label className="workbench-search">
+            <Search size={17} aria-hidden="true" />
+            <input type="search" aria-label={t('جست‌وجو در موجودی', 'Search pantry')} placeholder={t('جست‌وجو', 'Search')} value={query} onChange={(event) => setQuery(event.target.value)} />
+          </label>
+        </div>
       </div>
 
       {view === 'finished' && finished.length > 0 && (

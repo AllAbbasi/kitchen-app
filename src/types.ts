@@ -36,6 +36,8 @@ export interface ShoppingItem {
   group: string | null;
   starred: boolean;
   inventoryItemId: number | null;
+  /** When it was last asked for. */
+  requestedOn?: string | null;
   origin: string;
   low: boolean;
 }

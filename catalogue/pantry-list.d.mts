@@ -16,4 +16,5 @@ export function inventoryText(inventory: InventorySection[], options?: {
   section?: (title: string) => string;
   product?: (name: string) => string;
   bullet?: string; only?: ReadonlySet<string>;
+  arrange?: <Product extends PantryProduct>(products: Product[]) => Product[];
 }): string;

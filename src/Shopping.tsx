@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { isFoodSection } from '../catalogue/pantry-list.mjs';
 import { productKey } from '../catalogue/items.mjs';
+import { sortItems } from '../catalogue/sort.mjs';
 import { finishedItems } from '../catalogue/stock-activity.mjs';
 import { estimateList, itemStores, planTrip } from '../expenses/shopping-trip.mjs';
 import { DepletedList, itemCount, WorkbenchDialog } from './Pantry';
@@ -11,6 +12,7 @@ import { request } from './api';
 import { chfInput, combineItemDetails, formatChf, parseChf, storeLabel } from './item-display';
 import { label, locale, message, productLabel, t } from './language';
 import { Picture } from './Picture';
+import { SortSelect, useSortOrder } from './SortSelect';
 import type { AddToList, KitchenState, Mutate, PriceReport, ProductPrice, ShoppingItem } from './types';
 import './pantry.css';
 
@@ -185,6 +187,7 @@ export function Shopping({ state, mutate, addToList, openPurchaseImport }: Shopp
   const [skipped, setSkipped] = useState<string[]>([]);
   const [priced, setPriced] = useState<number | null>(null);
   const [addingTo, setAddingTo] = useState<string | null>(null);
+  const [order, setOrder] = useSortOrder();
   const activeRequest = useRef(false);
 
   const purchases = state.purchased;
@@ -229,6 +232,11 @@ export function Shopping({ state, mutate, addToList, openPurchaseImport }: Shopp
     const date = title.match(/\d{4}-\d{2}-\d{2}/)?.[0] || rows[0]?.date;
     return rows.length ? [{ title, date, rows }] : [];
   }).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+  // Essentials stay at the top of their group in either order.
+  const arrange = (list: ShoppingItem[]) => sortItems(list, order, {
+    locale, name: item => productLabel(readableName(item.label || item.text)), age: item => ({ date: item.requestedOn ?? '', id: item.id }),
+  }).sort((a, b) => Number(b.starred) - Number(a.starred));
 
   async function remove(item: ShoppingItem) {
     const plain = readableName(item.label || item.text);
@@ -275,6 +283,7 @@ export function Shopping({ state, mutate, addToList, openPurchaseImport }: Shopp
                   {knownStores.length > 0 && <button type="button" aria-pressed={visible === 'stores'} onClick={() => setView('stores')}>{t('بر اساس فروشگاه', 'By shop')}</button>}
                 </div>
               )}
+              <SortSelect value={order} onChange={setOrder} />
               {estimate.known > 0 && (
                 <p className="shopping-estimate">
                   {t('حدود', 'About')} <strong><bdi>{formatChf(estimate.cents)}</bdi></strong>
@@ -305,7 +314,7 @@ export function Shopping({ state, mutate, addToList, openPurchaseImport }: Shopp
                     )}
                   </div>
                   <ul className="workbench-list">
-                    {[...items].sort((a, b) => Number(b.starred) - Number(a.starred)).map((item) => {
+                    {arrange(items).map((item) => {
                       const plain = readableName(item.label || item.text);
                       const name = productLabel(plain);
                       return (
